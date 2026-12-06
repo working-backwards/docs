@@ -1302,7 +1302,7 @@
 <h2 id="dnt-placeholders-termbase">DNT placeholders &amp; termbase<a class="headerlink" href="#dnt-placeholders-termbase" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The translator receives one language's flat termbase <code>{source: target}</code> (from <code>config.termbase.get(lang_code, {})</code>). A nested <code>{language: {source: target}}</code> mapping raises <code>TypeError</code> (<code>ensure_flat_termbase</code>).</li>
-<li>Pre-translation, per subtitle: termbase find-and-replace (case-insensitive, whole word, longest first), then DNT placeholder application (<code>__DNT_TERM_n__</code>, exact case).</li>
+<li>Pre-translation, per subtitle: termbase find-and-replace (case-insensitive, whole word, longest first; a match inside a longer DNT term occurrence is skipped), then DNT placeholder application (<code>__DNT_TERM_n__</code>, exact case).</li>
 <li>Prompt: the TERMINOLOGY glossary (<code>build_termbase_block</code>) lists termbase entries still present in at least one subtitle of the batch after substitution, matched per subtitle, exact phrase only, plus optional <code>s</code>/<code>es</code> endings when the detected source language is English (<code>_is_english_code(self.source_lang)</code>). Otherwise it is "(none)". The plain-string fallback prompt receives the same glossary.</li>
 <li>Post-translation: DNT placeholders are restored. Termbase substitutions are not re-applied to the output; substitution is model input, not output enforcement.</li>
 <li>Pair-retry (in-batch) always uses <strong>placeholder-applied</strong> source strings.</li>
