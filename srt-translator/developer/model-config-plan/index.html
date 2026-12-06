@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1440,8 +1440,9 @@ course in full. The cap is an application policy stored per-model in <code>model
 as <code>max_inline_tokens</code>; it does not equal the full context window, as headroom is reserved
 for the system prompt, generation instructions, and output tokens.</p>
 <p><strong>Translation model</strong> (called <strong>once per 5–8 cues</strong>, many times per course):</p>
-<p>Each call receives only 5–8 subtitle cues, the DNT list (~30 phrases), and the matching
-subset of termbase entries — a small, bounded prompt. Context window size is irrelevant.
+<p>Each call receives only 5–8 subtitle cues (termbase terms already substituted, DNT phrases
+replaced by placeholders) and a short glossary of any termbase entries still present — a
+small, bounded prompt. Context window size is irrelevant.
 What matters is <strong>cost and latency</strong>, since this call runs dozens to hundreds of times per
 course. <code>gpt-4o-mini</code> is the right fit.</p>
 <p><strong>Detection model</strong> (called <strong>once per course</strong>):</p>
@@ -1580,7 +1581,7 @@ complexity, not limits imposed by OpenAI:</p>
 <tr>
 <td><code>MAX_COMPLETION_TOKENS_TRANSLATION_BATCH</code></td>
 <td>4,096</td>
-<td><strong>Required.</strong> Token budget for main translation batch JSON and placeholder-fixer JSON. Do <em>not</em> use <code>MAX_COMPLETION_TOKENS</code> (120) for these paths or responses will be truncated and subtitles will be empty.</td>
+<td><strong>Required.</strong> Token budget for main translation batch JSON. Do <em>not</em> use <code>MAX_COMPLETION_TOKENS</code> (120) for these paths or responses will be truncated and subtitles will be empty.</td>
 </tr>
 <tr>
 <td><code>DEFAULT_GENERATION_MODEL</code></td>
@@ -1703,34 +1704,34 @@ section below.</p>
 <p>Add <code>supports_sampling_penalties</code>, <code>max_output_tokens</code>, <code>max_inline_tokens</code>, and
 <code>reasoning_effort</code> (gpt-5-mini only):</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;gpt-4o-mini&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;supports_temperature&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;supports_sampling_penalties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;model_context_length&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">128000</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;max_output_tokens&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16384</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;max_inline_tokens&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">80000</span>
+<span class="w">  </span><span class="nt">"gpt-4o-mini"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"supports_temperature"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"supports_sampling_penalties"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"model_context_length"</span><span class="p">:</span><span class="w"> </span><span class="mi">128000</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"max_output_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">16384</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"max_inline_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">80000</span>
 <span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">&quot;gpt-4o&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;supports_temperature&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;supports_sampling_penalties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;model_context_length&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">128000</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;max_output_tokens&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16384</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;max_inline_tokens&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">80000</span>
+<span class="w">  </span><span class="nt">"gpt-4o"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"supports_temperature"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"supports_sampling_penalties"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"model_context_length"</span><span class="p">:</span><span class="w"> </span><span class="mi">128000</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"max_output_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">16384</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"max_inline_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">80000</span>
 <span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">&quot;gpt-4.1-mini&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;supports_temperature&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;supports_sampling_penalties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;model_context_length&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1047576</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;max_output_tokens&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">32768</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;max_inline_tokens&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">500000</span>
+<span class="w">  </span><span class="nt">"gpt-4.1-mini"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"supports_temperature"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"supports_sampling_penalties"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"model_context_length"</span><span class="p">:</span><span class="w"> </span><span class="mi">1047576</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"max_output_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">32768</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"max_inline_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">500000</span>
 <span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">&quot;gpt-5-mini&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;supports_temperature&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;supports_sampling_penalties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;reasoning_effort&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;medium&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;model_context_length&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">400000</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;max_output_tokens&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">128000</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;max_inline_tokens&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">250000</span>
+<span class="w">  </span><span class="nt">"gpt-5-mini"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"supports_temperature"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"supports_sampling_penalties"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"reasoning_effort"</span><span class="p">:</span><span class="w"> </span><span class="s2">"medium"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"model_context_length"</span><span class="p">:</span><span class="w"> </span><span class="mi">400000</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"max_output_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">128000</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"max_inline_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">250000</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -1742,7 +1743,7 @@ that centralizes all model-capability filtering. This eliminates the 11 scattere
 <div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
-<span class="n">CONFIG_FILE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">&quot;model_config.json&quot;</span>
+<span class="n">CONFIG_FILE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"model_config.json"</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">CONFIG_FILE</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">MODEL_CONFIG</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
@@ -1753,13 +1754,13 @@ that centralizes all model-capability filtering. This eliminates the 11 scattere
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">get_max_inline_tokens</span><span class="p">(</span><span class="n">model_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Max transcript tokens to send inline; falls back to the old constant value.&quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="n">get_model_config</span><span class="p">(</span><span class="n">model_name</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;max_inline_tokens&quot;</span><span class="p">,</span> <span class="mi">12500</span><span class="p">)</span>
+<span class="w">    </span><span class="sd">"""Max transcript tokens to send inline; falls back to the old constant value."""</span>
+    <span class="k">return</span> <span class="n">get_model_config</span><span class="p">(</span><span class="n">model_name</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"max_inline_tokens"</span><span class="p">,</span> <span class="mi">12500</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">get_max_output_tokens</span><span class="p">(</span><span class="n">model_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;API ceiling for completion tokens for the given model.&quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="n">get_model_config</span><span class="p">(</span><span class="n">model_name</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;max_output_tokens&quot;</span><span class="p">,</span> <span class="mi">16384</span><span class="p">)</span>
+<span class="w">    </span><span class="sd">"""API ceiling for completion tokens for the given model."""</span>
+    <span class="k">return</span> <span class="n">get_model_config</span><span class="p">(</span><span class="n">model_name</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"max_output_tokens"</span><span class="p">,</span> <span class="mi">16384</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">build_call_params</span><span class="p">(</span>
@@ -1770,34 +1771,34 @@ that centralizes all model-capability filtering. This eliminates the 11 scattere
     <span class="n">frequency_penalty</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">presence_penalty</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Build the kwargs dict for client.chat.completions.create(),</span>
+<span class="w">    </span><span class="sd">"""Build the kwargs dict for client.chat.completions.create(),</span>
 <span class="sd">    omitting parameters unsupported by the given model and injecting</span>
 <span class="sd">    model-specific parameters (e.g. reasoning_effort for gpt-5-mini).</span>
 
-<span class="sd">    max_completion_tokens is automatically clamped to the model&#39;s</span>
+<span class="sd">    max_completion_tokens is automatically clamped to the model's</span>
 <span class="sd">    max_output_tokens ceiling so that callers can use large constants</span>
 <span class="sd">    (sized for reasoning models) without causing API errors on standard</span>
 <span class="sd">    models whose output ceiling is lower.</span>
 
-<span class="sd">    Callers may freely add extra keys (e.g. &#39;stop&#39;, &#39;response_format&#39;)</span>
+<span class="sd">    Callers may freely add extra keys (e.g. 'stop', 'response_format')</span>
 <span class="sd">    to the returned dict after the call.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">cfg</span> <span class="o">=</span> <span class="n">get_model_config</span><span class="p">(</span><span class="n">model_name</span><span class="p">)</span>
-    <span class="n">safe_limit</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">max_completion_tokens</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;max_output_tokens&quot;</span><span class="p">,</span> <span class="mi">16384</span><span class="p">))</span>
-    <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;max_completion_tokens&quot;</span><span class="p">:</span> <span class="n">safe_limit</span><span class="p">}</span>
+    <span class="n">safe_limit</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">max_completion_tokens</span><span class="p">,</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"max_output_tokens"</span><span class="p">,</span> <span class="mi">16384</span><span class="p">))</span>
+    <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"max_completion_tokens"</span><span class="p">:</span> <span class="n">safe_limit</span><span class="p">}</span>
 
-    <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;supports_temperature&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span> <span class="ow">and</span> <span class="n">temperature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">params</span><span class="p">[</span><span class="s2">&quot;temperature&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">temperature</span>
+    <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"supports_temperature"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span> <span class="ow">and</span> <span class="n">temperature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">params</span><span class="p">[</span><span class="s2">"temperature"</span><span class="p">]</span> <span class="o">=</span> <span class="n">temperature</span>
 
-    <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;supports_sampling_penalties&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"supports_sampling_penalties"</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">frequency_penalty</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">params</span><span class="p">[</span><span class="s2">&quot;frequency_penalty&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">frequency_penalty</span>
+            <span class="n">params</span><span class="p">[</span><span class="s2">"frequency_penalty"</span><span class="p">]</span> <span class="o">=</span> <span class="n">frequency_penalty</span>
         <span class="k">if</span> <span class="n">presence_penalty</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">params</span><span class="p">[</span><span class="s2">&quot;presence_penalty&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">presence_penalty</span>
+            <span class="n">params</span><span class="p">[</span><span class="s2">"presence_penalty"</span><span class="p">]</span> <span class="o">=</span> <span class="n">presence_penalty</span>
 
-    <span class="n">reasoning_effort</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;reasoning_effort&quot;</span><span class="p">)</span>
+    <span class="n">reasoning_effort</span> <span class="o">=</span> <span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"reasoning_effort"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">reasoning_effort</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">params</span><span class="p">[</span><span class="s2">&quot;reasoning_effort&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">reasoning_effort</span>
+        <span class="n">params</span><span class="p">[</span><span class="s2">"reasoning_effort"</span><span class="p">]</span> <span class="o">=</span> <span class="n">reasoning_effort</span>
 
     <span class="k">return</span> <span class="n">params</span>
 </code></pre></div>
@@ -1809,8 +1810,8 @@ that centralizes all model-capability filtering. This eliminates the 11 scattere
     <span class="n">temperature</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">temperature</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="c1"># Add any call-specific non-capability params:</span>
-<span class="c1"># kwargs[&quot;stop&quot;] = [&quot;]}&quot;]</span>
-<span class="c1"># kwargs[&quot;response_format&quot;] = {&quot;type&quot;: &quot;json_object&quot;}</span>
+<span class="c1"># kwargs["stop"] = ["]}"]</span>
+<span class="c1"># kwargs["response_format"] = {"type": "json_object"}</span>
 <span class="n">response</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
     <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">generation_model_name</span><span class="p">,</span>
     <span class="n">messages</span><span class="o">=</span><span class="n">messages</span><span class="p">,</span>
@@ -1824,7 +1825,7 @@ that centralizes all model-capability filtering. This eliminates the 11 scattere
 <li>Raise <code>MAX_COMPLETION_TOKENS_DNT</code> to 32,000</li>
 <li>Raise <code>MAX_COMPLETION_TOKENS_TERMBASE</code> to 48,000</li>
 <li>Add <code>AI_CONFIG_MAX_AGE_DAYS = 30</code></li>
-<li>Add <code>MAX_COMPLETION_TOKENS_TRANSLATION_BATCH = 4096</code> (for main batch and placeholder-fixer; see post-implementation note below).</li>
+<li>Add <code>MAX_COMPLETION_TOKENS_TRANSLATION_BATCH = 4096</code> (for main batch and the placeholder-fixer path, which has since been removed; see post-implementation note below).</li>
 <li><strong>Delete</strong> <code>MAX_INLINE_TOKENS = 12500</code></li>
 </ul>
 <h3 id="4-srt_translatorguiai_configpy">4. <code>srt_translator/gui/ai_config.py</code><a class="headerlink" href="#4-srt_translatorguiai_configpy" title="Permanent link">&para;</a></h3>
@@ -1840,15 +1841,15 @@ that centralizes all model-capability filtering. This eliminates the 11 scattere
 <p><strong>b) Replace all 5 scattered capability guards with <code>build_call_params()</code>:</strong></p>
 <p>Each of the 5 API call sites (DNT extraction, termbase generation ×2, validation,
 language detection) currently has:</p>
-<div class="codehilite"><pre><span></span><code><span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="o">...</span><span class="p">,</span> <span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="o">...</span><span class="p">,</span> <span class="s2">&quot;max_completion_tokens&quot;</span><span class="p">:</span> <span class="n">N</span><span class="p">}</span>
-<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;supports_temperature&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
-    <span class="n">params</span><span class="p">[</span><span class="s2">&quot;temperature&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">temperature</span>
+<div class="codehilite"><pre><span></span><code><span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="o">...</span><span class="p">,</span> <span class="s2">"messages"</span><span class="p">:</span> <span class="o">...</span><span class="p">,</span> <span class="s2">"max_completion_tokens"</span><span class="p">:</span> <span class="n">N</span><span class="p">}</span>
+<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"supports_temperature"</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
+    <span class="n">params</span><span class="p">[</span><span class="s2">"temperature"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">temperature</span>
 </code></pre></div>
 
 <p>Becomes:</p>
 <div class="codehilite"><pre><span></span><code><span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">generation_model_name</span><span class="p">,</span>
-    <span class="s2">&quot;messages&quot;</span><span class="p">:</span> <span class="n">messages</span><span class="p">,</span>
+    <span class="s2">"model"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">generation_model_name</span><span class="p">,</span>
+    <span class="s2">"messages"</span><span class="p">:</span> <span class="n">messages</span><span class="p">,</span>
     <span class="o">**</span><span class="n">build_call_params</span><span class="p">(</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">generation_model_name</span><span class="p">,</span>
         <span class="n">max_completion_tokens</span><span class="o">=</span><span class="n">MAX_COMPLETION_TOKENS_DNT</span><span class="p">,</span>
@@ -1923,8 +1924,8 @@ or <code>gpt-4.1-mini</code> will see the slider restored.</p>
 <span class="n">SUPPORTED_MODELS</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">MODEL_CONFIG</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
 
 <span class="c1"># In update_temperature_visibility:</span>
-<span class="n">cfg</span> <span class="o">=</span> <span class="n">get_model_config</span><span class="p">(</span><span class="n">model_name</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
-<span class="bp">self</span><span class="o">.</span><span class="n">agg_row_frame</span><span class="o">.</span><span class="n">setVisible</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;supports_temperature&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">))</span>
+<span class="n">cfg</span> <span class="o">=</span> <span class="n">get_model_config</span><span class="p">(</span><span class="n">model_name</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
+<span class="bp">self</span><span class="o">.</span><span class="n">agg_row_frame</span><span class="o">.</span><span class="n">setVisible</span><span class="p">(</span><span class="n">cfg</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"supports_temperature"</span><span class="p">,</span> <span class="kc">True</span><span class="p">))</span>
 </code></pre></div>
 
 <p>Validation message in <code>validate_advanced_settings</code> should build the supported model list
@@ -1933,13 +1934,13 @@ dynamically from <code>SUPPORTED_MODELS</code> instead of hardcoding model names
 <p>Replace all 5 scattered capability guards with <code>build_call_params()</code>.</p>
 <p>The strict-retry path currently has:</p>
 <div class="codehilite"><pre><span></span><code><span class="n">base</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">&quot;frequency_penalty&quot;</span><span class="p">:</span> <span class="n">STRICT_RETRY_FREQUENCY_PENALTY</span><span class="p">,</span>  <span class="c1"># unguarded</span>
-    <span class="s2">&quot;presence_penalty&quot;</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>                               <span class="c1"># unguarded</span>
-    <span class="s2">&quot;max_completion_tokens&quot;</span><span class="p">:</span> <span class="n">max_completion_tokens</span><span class="p">,</span>
-    <span class="s2">&quot;stop&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;]}&quot;</span><span class="p">],</span>
+    <span class="s2">"frequency_penalty"</span><span class="p">:</span> <span class="n">STRICT_RETRY_FREQUENCY_PENALTY</span><span class="p">,</span>  <span class="c1"># unguarded</span>
+    <span class="s2">"presence_penalty"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>                               <span class="c1"># unguarded</span>
+    <span class="s2">"max_completion_tokens"</span><span class="p">:</span> <span class="n">max_completion_tokens</span><span class="p">,</span>
+    <span class="s2">"stop"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"]}"</span><span class="p">],</span>
 <span class="p">}</span>
-<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;supports_temperature&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
-    <span class="n">base</span><span class="p">[</span><span class="s2">&quot;temperature&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">temperature</span>
+<span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"supports_temperature"</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
+    <span class="n">base</span><span class="p">[</span><span class="s2">"temperature"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">temperature</span>
 </code></pre></div>
 
 <p>Becomes:</p>
@@ -1950,12 +1951,12 @@ dynamically from <code>SUPPORTED_MODELS</code> instead of hardcoding model names
     <span class="n">frequency_penalty</span><span class="o">=</span><span class="n">STRICT_RETRY_FREQUENCY_PENALTY</span><span class="p">,</span>
     <span class="n">presence_penalty</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">base</span><span class="p">[</span><span class="s2">&quot;stop&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;]}&quot;</span><span class="p">]</span>   <span class="c1"># not a capability flag — always include</span>
+<span class="n">base</span><span class="p">[</span><span class="s2">"stop"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"]}"</span><span class="p">]</span>   <span class="c1"># not a capability flag — always include</span>
 </code></pre></div>
 
 <p>The other 4 translation call sites follow the same pattern (omitting
 <code>frequency_penalty</code>/<code>presence_penalty</code> where not applicable to the call type).</p>
-<p><strong>Critical:</strong> For the <em>main</em> batch path (non-strict) and for the placeholder-fixer path,
+<p><strong>Critical:</strong> For the <em>main</em> batch path (non-strict) and for the placeholder-fixer path (since removed),
 use <code>MAX_COMPLETION_TOKENS_TRANSLATION_BATCH</code> (4096), <strong>not</strong> <code>MAX_COMPLETION_TOKENS</code> (120).
 Using 120 truncates the JSON response and produces empty subtitles.</p>
 <h3 id="8-srt_translatorcoreserviceslanguage_detectionpy">8. <code>srt_translator/core/services/language_detection.py</code><a class="headerlink" href="#8-srt_translatorcoreserviceslanguage_detectionpy" title="Permanent link">&para;</a></h3>
@@ -1964,58 +1965,58 @@ Using 120 truncates the JSON response and produces empty subtitles.</p>
 <h2 id="new-tests-required">New Tests Required<a class="headerlink" href="#new-tests-required" title="Permanent link">&para;</a></h2>
 <h3 id="a-teststest_model_configpy-new-file">A. <code>tests/test_model_config.py</code> (new file)<a class="headerlink" href="#a-teststest_model_configpy-new-file" title="Permanent link">&para;</a></h3>
 <div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_get_max_inline_tokens_gpt5_mini</span><span class="p">():</span>
-    <span class="k">assert</span> <span class="n">get_max_inline_tokens</span><span class="p">(</span><span class="s2">&quot;gpt-5-mini&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="mi">250000</span>
+    <span class="k">assert</span> <span class="n">get_max_inline_tokens</span><span class="p">(</span><span class="s2">"gpt-5-mini"</span><span class="p">)</span> <span class="o">==</span> <span class="mi">250000</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_get_max_inline_tokens_fallback_for_unknown_model</span><span class="p">():</span>
-    <span class="k">assert</span> <span class="n">get_max_inline_tokens</span><span class="p">(</span><span class="s2">&quot;unknown-model&quot;</span><span class="p">)</span> <span class="o">==</span> <span class="mi">12500</span>
+    <span class="k">assert</span> <span class="n">get_max_inline_tokens</span><span class="p">(</span><span class="s2">"unknown-model"</span><span class="p">)</span> <span class="o">==</span> <span class="mi">12500</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_build_call_params_omits_temperature_for_gpt5_mini</span><span class="p">():</span>
-    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">&quot;gpt-5-mini&quot;</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">"gpt-5-mini"</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
                                <span class="n">temperature</span><span class="o">=</span><span class="mf">0.75</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="s2">&quot;temperature&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span>
-    <span class="k">assert</span> <span class="n">params</span><span class="p">[</span><span class="s2">&quot;max_completion_tokens&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1000</span>
+    <span class="k">assert</span> <span class="s2">"temperature"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span>
+    <span class="k">assert</span> <span class="n">params</span><span class="p">[</span><span class="s2">"max_completion_tokens"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1000</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_build_call_params_includes_temperature_for_gpt4o_mini</span><span class="p">():</span>
-    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">"gpt-4o-mini"</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
                                <span class="n">temperature</span><span class="o">=</span><span class="mf">0.75</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="n">params</span><span class="p">[</span><span class="s2">&quot;temperature&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mf">0.75</span>
+    <span class="k">assert</span> <span class="n">params</span><span class="p">[</span><span class="s2">"temperature"</span><span class="p">]</span> <span class="o">==</span> <span class="mf">0.75</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_build_call_params_omits_penalties_for_gpt5_mini</span><span class="p">():</span>
-    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">&quot;gpt-5-mini&quot;</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">"gpt-5-mini"</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
                                <span class="n">frequency_penalty</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">presence_penalty</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="s2">&quot;frequency_penalty&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span>
-    <span class="k">assert</span> <span class="s2">&quot;presence_penalty&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span>
+    <span class="k">assert</span> <span class="s2">"frequency_penalty"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span>
+    <span class="k">assert</span> <span class="s2">"presence_penalty"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_build_call_params_includes_reasoning_effort_for_gpt5_mini</span><span class="p">():</span>
-    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">&quot;gpt-5-mini&quot;</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="n">params</span><span class="p">[</span><span class="s2">&quot;reasoning_effort&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;medium&quot;</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">"gpt-5-mini"</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">params</span><span class="p">[</span><span class="s2">"reasoning_effort"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"medium"</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_build_call_params_no_reasoning_effort_for_gpt4o_mini</span><span class="p">():</span>
-    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="s2">&quot;reasoning_effort&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">"gpt-4o-mini"</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="s2">"reasoning_effort"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_build_call_params_clamps_to_max_output_tokens_for_gpt4o_mini</span><span class="p">():</span>
-    <span class="c1"># MAX_COMPLETION_TOKENS_DNT=32000 exceeds gpt-4o-mini&#39;s 16384 ceiling</span>
-    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">32000</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="n">params</span><span class="p">[</span><span class="s2">&quot;max_completion_tokens&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">16384</span>
+    <span class="c1"># MAX_COMPLETION_TOKENS_DNT=32000 exceeds gpt-4o-mini's 16384 ceiling</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">"gpt-4o-mini"</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">32000</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">params</span><span class="p">[</span><span class="s2">"max_completion_tokens"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">16384</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_build_call_params_does_not_clamp_for_gpt5_mini</span><span class="p">():</span>
-    <span class="c1"># 32000 is well within gpt-5-mini&#39;s 128000 ceiling</span>
-    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">&quot;gpt-5-mini&quot;</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">32000</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="n">params</span><span class="p">[</span><span class="s2">&quot;max_completion_tokens&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">32000</span>
+    <span class="c1"># 32000 is well within gpt-5-mini's 128000 ceiling</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">build_call_params</span><span class="p">(</span><span class="s2">"gpt-5-mini"</span><span class="p">,</span> <span class="n">max_completion_tokens</span><span class="o">=</span><span class="mi">32000</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">params</span><span class="p">[</span><span class="s2">"max_completion_tokens"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">32000</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_all_supported_models_have_required_fields</span><span class="p">():</span>
-    <span class="n">required</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;supports_temperature&quot;</span><span class="p">,</span> <span class="s2">&quot;supports_sampling_penalties&quot;</span><span class="p">,</span>
-                <span class="s2">&quot;model_context_length&quot;</span><span class="p">,</span> <span class="s2">&quot;max_output_tokens&quot;</span><span class="p">,</span> <span class="s2">&quot;max_inline_tokens&quot;</span><span class="p">}</span>
+    <span class="n">required</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"supports_temperature"</span><span class="p">,</span> <span class="s2">"supports_sampling_penalties"</span><span class="p">,</span>
+                <span class="s2">"model_context_length"</span><span class="p">,</span> <span class="s2">"max_output_tokens"</span><span class="p">,</span> <span class="s2">"max_inline_tokens"</span><span class="p">}</span>
     <span class="k">for</span> <span class="n">model_name</span><span class="p">,</span> <span class="n">config</span> <span class="ow">in</span> <span class="n">MODEL_CONFIG</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">missing</span> <span class="o">=</span> <span class="n">required</span> <span class="o">-</span> <span class="n">config</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>
-        <span class="k">assert</span> <span class="ow">not</span> <span class="n">missing</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">model_name</span><span class="si">}</span><span class="s2"> missing fields: </span><span class="si">{</span><span class="n">missing</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="k">assert</span> <span class="ow">not</span> <span class="n">missing</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">model_name</span><span class="si">}</span><span class="s2"> missing fields: </span><span class="si">{</span><span class="n">missing</span><span class="si">}</span><span class="s2">"</span>
 </code></pre></div>
 
 <h3 id="b-teststest_ai_config_basicpy-add-to-existing">B. <code>tests/test_ai_config_basic.py</code> (add to existing)<a class="headerlink" href="#b-teststest_ai_config_basicpy-add-to-existing" title="Permanent link">&para;</a></h3>
 <div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_load_model_name_default_uses_constant</span><span class="p">():</span>
     <span class="n">sm</span> <span class="o">=</span> <span class="n">SettingsManager</span><span class="p">(</span><span class="n">language_config</span><span class="p">)</span>
-    <span class="n">sm</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">&quot;model_name&quot;</span><span class="p">)</span>
+    <span class="n">sm</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="s2">"model_name"</span><span class="p">)</span>
     <span class="k">assert</span> <span class="n">sm</span><span class="o">.</span><span class="n">load_model_name</span><span class="p">()</span> <span class="o">==</span> <span class="n">DEFAULT_GENERATION_MODEL</span>
 </code></pre></div>
 
@@ -2053,7 +2054,7 @@ would be safe if gpt-5-mini were used as the translation model.</p>
 </ul>
 <h3 id="post-implementation-fix-translation-batch-token-cap">Post-implementation fix: translation batch token cap<a class="headerlink" href="#post-implementation-fix-translation-batch-token-cap" title="Permanent link">&para;</a></h3>
 <p>After wiring <code>build_call_params()</code> into the translator, the main batch path and the
-placeholder-fixer path were incorrectly given <code>max_completion_tokens=MAX_COMPLETION_TOKENS</code>
+placeholder-fixer path (since removed) were incorrectly given <code>max_completion_tokens=MAX_COMPLETION_TOKENS</code>
 (120). The main path had previously <em>not</em> set <code>max_completion_tokens</code>, so the API used
 its default. With 120, the JSON for 5–8 subtitles was truncated, parsing failed, and
 output was empty subtitles. <strong>Fix:</strong> Add <code>MAX_COMPLETION_TOKENS_TRANSLATION_BATCH = 4096</code>
@@ -2118,9 +2119,9 @@ and how that behavior is documented.</p>
 <li><code>cli/app.py</code> also reads <code>TRANSLATION_MODEL_NAME</code> from <strong>OS env</strong> as a secondary,
   less discoverable override:</li>
 </ul>
-<div class="codehilite"><pre><span></span><code><span class="n">env_translation_model</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">&quot;TRANSLATION_MODEL_NAME&quot;</span><span class="p">)</span>
+<div class="codehilite"><pre><span></span><code><span class="n">env_translation_model</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TRANSLATION_MODEL_NAME"</span><span class="p">)</span>
 <span class="k">if</span> <span class="n">env_translation_model</span><span class="p">:</span>
-    <span class="n">raw_config</span><span class="p">[</span><span class="s2">&quot;translation_model_name&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">env_translation_model</span>
+    <span class="n">raw_config</span><span class="p">[</span><span class="s2">"translation_model_name"</span><span class="p">]</span> <span class="o">=</span> <span class="n">env_translation_model</span>
 </code></pre></div>
 
 <ul>
@@ -2158,7 +2159,7 @@ and how that behavior is documented.</p>
 </ul>
 </li>
 </ol>
-<div class="codehilite"><pre><span></span><code><span class="n">translation_model</span> <span class="o">=</span> <span class="n">env_file</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;OPENAI_TRANSLATION_MODEL&quot;</span><span class="p">)</span>
+<div class="codehilite"><pre><span></span><code><span class="n">translation_model</span> <span class="o">=</span> <span class="n">env_file</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"OPENAI_TRANSLATION_MODEL"</span><span class="p">)</span>
 </code></pre></div>
 
 <div class="codehilite"><pre><span></span><code><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nv">And</span><span class="w"> </span><span class="k">include</span><span class="w"> </span><span class="nv">it</span><span class="w"> </span><span class="nv">in</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">raw</span><span class="w"> </span><span class="nv">config</span><span class="w"> </span><span class="nv">as</span><span class="w"> </span><span class="nv">a</span><span class="w"> </span><span class="nv">dedicated</span><span class="w"> </span><span class="nv">field</span>,<span class="w"> </span><span class="nv">e</span>.<span class="nv">g</span>.:
@@ -2166,7 +2167,7 @@ and how that behavior is documented.</p>
 
 <div class="codehilite"><pre><span></span><code><span class="k">return</span> <span class="p">{</span>
     <span class="o">...</span>
-    <span class="s2">&quot;translation_model_name&quot;</span><span class="p">:</span> <span class="n">translation_model</span><span class="p">,</span>
+    <span class="s2">"translation_model_name"</span><span class="p">:</span> <span class="n">translation_model</span><span class="p">,</span>
     <span class="o">...</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -2186,8 +2187,8 @@ and how that behavior is documented.</p>
 </li>
 </ul>
 <div class="codehilite"><pre><span></span><code><span class="n">translation_model_name</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;translation_model_name&quot;</span><span class="p">)</span>
-    <span class="ow">or</span> <span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;model_name&quot;</span><span class="p">)</span>
+    <span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"translation_model_name"</span><span class="p">)</span>
+    <span class="ow">or</span> <span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"model_name"</span><span class="p">)</span>
     <span class="ow">or</span> <span class="n">DEFAULT_TRANSLATION_MODEL</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -2361,10 +2362,10 @@ and how that behavior is documented.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

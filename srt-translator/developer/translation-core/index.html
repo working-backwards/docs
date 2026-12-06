@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1301,8 +1301,10 @@
 <hr />
 <h2 id="dnt-placeholders-termbase">DNT placeholders &amp; termbase<a class="headerlink" href="#dnt-placeholders-termbase" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Pre-translation: source cue text is passed through DNT placeholder application (<code>__DNT_TERM_n__</code>).</li>
-<li>Post-translation: placeholders are restored back into the translated text.</li>
+<li>The translator receives one language's flat termbase <code>{source: target}</code> (from <code>config.termbase.get(lang_code, {})</code>). A nested <code>{language: {source: target}}</code> mapping raises <code>TypeError</code> (<code>ensure_flat_termbase</code>).</li>
+<li>Pre-translation, per subtitle: termbase find-and-replace (case-insensitive, whole word, longest first), then DNT placeholder application (<code>__DNT_TERM_n__</code>, exact case).</li>
+<li>Prompt: the TERMINOLOGY glossary (<code>build_termbase_block</code>) lists termbase entries still present in at least one subtitle of the batch after substitution, matched per subtitle, exact phrase only, plus optional <code>s</code>/<code>es</code> endings when the detected source language is English (<code>_is_english_code(self.source_lang)</code>). Otherwise it is "(none)". The plain-string fallback prompt receives the same glossary.</li>
+<li>Post-translation: DNT placeholders are restored. Termbase substitutions are not re-applied to the output; substitution is model input, not output enforcement.</li>
 <li>Pair-retry (in-batch) always uses <strong>placeholder-applied</strong> source strings.</li>
 </ul>
 <hr />
@@ -1424,10 +1426,10 @@ An empty line for the text is intentional and correct. It preserves structure, a
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

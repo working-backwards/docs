@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1903,12 +1903,12 @@
 
 <p><strong>Termbase Format:</strong></p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;zh-Hans&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;machine learning&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;机器学习&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;cloud computing&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;云计算&quot;</span>
+<span class="w">  </span><span class="nt">"zh-Hans"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"machine learning"</span><span class="p">:</span><span class="w"> </span><span class="s2">"机器学习"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"cloud computing"</span><span class="p">:</span><span class="w"> </span><span class="s2">"云计算"</span>
 <span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">&quot;es&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;machine learning&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;aprendizaje automático&quot;</span>
+<span class="w">  </span><span class="nt">"es"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"machine learning"</span><span class="p">:</span><span class="w"> </span><span class="s2">"aprendizaje automático"</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -1923,21 +1923,21 @@
 <li><strong>Latin Languages</strong>: No script restrictions (default behavior)</li>
 </ul>
 <h3 id="4-precedence-application">4. <strong>Precedence Application</strong><a class="headerlink" href="#4-precedence-application" title="Permanent link">&para;</a></h3>
-<div class="codehilite"><pre><span></span><code>Input: DNT=[&quot;machine learning&quot;, &quot;API&quot;], Termbase={&quot;machine learning&quot;: &quot;机器学习&quot;}
-Result: Effective DNT=[&quot;API&quot;] (machine learning overridden by termbase)
+<div class="codehilite"><pre><span></span><code>Input: DNT=["machine learning", "API"], Termbase={"machine learning": "机器学习"}
+Result: Effective DNT=["API"] (machine learning overridden by termbase)
 </code></pre></div>
 
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <h3 id="language-script-configuration">Language Script Configuration<a class="headerlink" href="#language-script-configuration" title="Permanent link">&para;</a></h3>
 <p>The system automatically detects script requirements from <code>languages.json</code>:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;zh-Hans&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;script&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;cjk&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;script_blocks&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;CJK&quot;</span><span class="p">]</span>
+<span class="w">  </span><span class="nt">"zh-Hans"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"script"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cjk"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"script_blocks"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"CJK"</span><span class="p">]</span>
 <span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">&quot;ja&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;script&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;japanese&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;script_blocks&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;Hiragana&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Katakana&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;CJK&quot;</span><span class="p">]</span>
+<span class="w">  </span><span class="nt">"ja"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"script"</span><span class="p">:</span><span class="w"> </span><span class="s2">"japanese"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"script_blocks"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Hiragana"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Katakana"</span><span class="p">,</span><span class="w"> </span><span class="s2">"CJK"</span><span class="p">]</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -1977,7 +1977,7 @@ srtx-cli<span class="w"> </span>--report<span class="w"> </span>both
 <span class="n">effective_dnt</span> <span class="o">=</span> <span class="n">build_effective_dnt</span><span class="p">(</span><span class="n">dnt_terms</span><span class="p">,</span> <span class="n">termbase</span><span class="p">)</span>
 
 <span class="c1"># Create term handler for translation</span>
-<span class="n">handler</span> <span class="o">=</span> <span class="n">TermHandler</span><span class="p">(</span><span class="n">dnt_terms</span><span class="p">,</span> <span class="n">termbase</span><span class="p">,</span> <span class="n">target_lang</span><span class="o">=</span><span class="s2">&quot;es&quot;</span><span class="p">)</span>
+<span class="n">handler</span> <span class="o">=</span> <span class="n">TermHandler</span><span class="p">(</span><span class="n">dnt_terms</span><span class="p">,</span> <span class="n">termbase</span><span class="p">,</span> <span class="n">target_lang</span><span class="o">=</span><span class="s2">"es"</span><span class="p">)</span>
 <span class="n">effective_dnt</span> <span class="o">=</span> <span class="n">handler</span><span class="o">.</span><span class="n">get_effective_dnt</span><span class="p">()</span>
 </code></pre></div>
 
@@ -2039,7 +2039,7 @@ srtx-cli<span class="w"> </span>--report<span class="w"> </span>both
 <ul>
 <li><strong>Terminology Utils</strong>: Core filtering and validation logic</li>
 <li><strong>Language Config</strong>: Script and language metadata</li>
-<li><strong>Term Handler</strong>: DNT replacement and restoration</li>
+<li><strong>Term Handler</strong>: termbase find-and-replace, plus DNT placeholder replacement and restoration (the prompt glossary is built in <code>translator.py</code>)</li>
 <li><strong>AI Config</strong>: AI-powered terminology generation</li>
 </ul>
 <h3 id="performance">Performance<a class="headerlink" href="#performance" title="Permanent link">&para;</a></h3>
@@ -2128,10 +2128,10 @@ srtx-cli<span class="w"> </span>--report<span class="w"> </span>both
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

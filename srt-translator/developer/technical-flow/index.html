@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1321,12 +1321,17 @@
      <span class="k">-</span> 5 input subtitles → 1 batch of 5 subtitles (context preserved)
             │
             ▼
+  1b) Terminology (per subtitle)
+     <span class="k">-</span> Termbase find-and-replace, then DNT placeholders
+     <span class="k">-</span> Prompt glossary: termbase entries still present, else "(none)"
+            │
+            ▼
   2) JSON-Formatted Batch Request
-     <span class="k">-</span> {&quot;items&quot;:[{&quot;id&quot;:1,&quot;src&quot;:&quot;...&quot;},...]} with strict 1:1 mapping requirement
+     <span class="k">-</span> {"items":[{"id":1,"src":"..."},...]} with strict 1:1 mapping requirement
             │
             ▼
   3) Model Response
-     <span class="k">-</span> JSON format: {&quot;items&quot;:[{&quot;id&quot;:1,&quot;tgt&quot;:&quot;...&quot;},...]}
+     <span class="k">-</span> JSON format: {"items":[{"id":1,"tgt":"..."},...]}
      <span class="k">-</span> Fallback handling for non-JSON responses
      <span class="k">-</span> Strict ID matching ensures 1:1 subtitle mapping
             │
@@ -1336,8 +1341,9 @@
      <span class="k">-</span> CPS cap warning (warn-only, no trimming)
             │
             ▼
-  5) Post Checks (Fixer)
-     <span class="k">-</span> Placeholder restoration (__DNT_TERM_N__ → original terms)
+  5) Final Check (per saved file)
+     <span class="k">-</span> Re-reads the saved SRT and compares it with the source cue by cue
+     <span class="k">-</span> Lists any leftover placeholder in needs_review.json
             │
             ▼
   6) Artifacts + Output SRT
@@ -1357,12 +1363,12 @@
 <hr />
 <h2 id="json-payload-we-send-subtitle-based">JSON Payload We Send (Subtitle-based)<a class="headerlink" href="#json-payload-we-send-subtitle-based" title="Permanent link">&para;</a></h2>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;items&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;src&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Colin Bryar: Hi, and welcome to our class on mastering the operating cadence. My name&#39;s Colin Bryar&quot;</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;src&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;I spent 12 years at Amazon as a Technical Vice President and served two years with Jeff Bezos&quot;</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;src&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;as his chief of staff.&quot;</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;src&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Bill Carr: Hi, I&#39;m Bill Carr. I spent 15 years at Amazon as a Vice President of Digital Media, working&quot;</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;src&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;on Amazon Music and Prime Video. Let&#39;s get started.&quot;</span><span class="p">}</span>
+<span class="w">  </span><span class="nt">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"src"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Colin Bryar: Hi, and welcome to our class on mastering the operating cadence. My name's Colin Bryar"</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"src"</span><span class="p">:</span><span class="w"> </span><span class="s2">"I spent 12 years at Amazon as a Technical Vice President and served two years with Jeff Bezos"</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"src"</span><span class="p">:</span><span class="w"> </span><span class="s2">"as his chief of staff."</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">"src"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Bill Carr: Hi, I'm Bill Carr. I spent 15 years at Amazon as a Vice President of Digital Media, working"</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nt">"src"</span><span class="p">:</span><span class="w"> </span><span class="s2">"on Amazon Music and Prime Video. Let's get started."</span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -1374,12 +1380,12 @@
 <h2 id="model-response-json-format-parsed-items">Model Response (JSON Format) → Parsed Items<a class="headerlink" href="#model-response-json-format-parsed-items" title="Permanent link">&para;</a></h2>
 <p>The model returns properly formatted JSON with exact ID matching:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;items&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;tgt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Colin Bryar: Hola, y bienvenidos a nuestra clase sobre cómo dominar el ritmo operativo. Me llamo Colin Bryar.&quot;</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;tgt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Pasé 12 años en Amazon como Vicepresidente Técnico y serví dos años con Jeff Bezos.&quot;</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;tgt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;como su jefe de personal.&quot;</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;tgt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Bill Carr: Hola, soy Bill Carr. Pasé 15 años en Amazon como Vicepresidente de Medios Digitales, trabajando&quot;</span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;tgt&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;en Amazon Music y Prime Video. Comencemos.&quot;</span><span class="p">}</span>
+<span class="w">  </span><span class="nt">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"tgt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Colin Bryar: Hola, y bienvenidos a nuestra clase sobre cómo dominar el ritmo operativo. Me llamo Colin Bryar."</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"tgt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Pasé 12 años en Amazon como Vicepresidente Técnico y serví dos años con Jeff Bezos."</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"tgt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"como su jefe de personal."</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">"tgt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Bill Carr: Hola, soy Bill Carr. Pasé 15 años en Amazon como Vicepresidente de Medios Digitales, trabajando"</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nt">"tgt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"en Amazon Music y Prime Video. Comencemos."</span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -1402,7 +1408,7 @@
 <hr />
 <h2 id="post-translation-checks">Post-Translation Checks<a class="headerlink" href="#post-translation-checks" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Fixer</strong> runs (placeholder restoration) — replaces <code>__DNT_TERM_N__</code> placeholders with original DNT terms.</li>
+<li><strong>Final check</strong> re-reads each saved SRT and compares it with the source by cue position. Placeholders were already restored to the original DNT terms by the translator; any placeholder still in the output, and any cue changed after the translator wrote it, is listed in <code>needs_review.json</code>.</li>
 <li><strong>Artifacts</strong> saved: <code>ai_config.json</code>, <code>dnt.json</code>, <code>termbase.json</code>, and the final SRT files.</li>
 </ul>
 <hr />
@@ -1494,10 +1500,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

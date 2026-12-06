@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1306,13 +1306,13 @@ flag, no backup is taken — re-launch the app and re-enter your settings instea
 <h2 id="manual-alternative-no-scripts">Manual alternative (no scripts)<a class="headerlink" href="#manual-alternative-no-scripts" title="Permanent link">&para;</a></h2>
 <p>If you prefer to do it by hand, delete both stores directly.</p>
 <p><strong>Windows (PowerShell):</strong></p>
-<div class="codehilite"><pre><span></span><code><span class="nb">Remove-Item</span> <span class="n">-Recurse</span> <span class="n">-Force</span> <span class="s2">&quot;$env:APPDATA\SRTTranslator&quot;</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
-<span class="nb">Remove-Item</span> <span class="n">-Recurse</span> <span class="n">-Force</span> <span class="s2">&quot;HKCU:\Software\SRTTranslator&quot;</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
+<div class="codehilite"><pre><span></span><code><span class="nb">Remove-Item</span> <span class="n">-Recurse</span> <span class="n">-Force</span> <span class="s2">"$env:APPDATA\SRTTranslator"</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
+<span class="nb">Remove-Item</span> <span class="n">-Recurse</span> <span class="n">-Force</span> <span class="s2">"HKCU:\Software\SRTTranslator"</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span>
 </code></pre></div>
 
 <p><strong>macOS:</strong></p>
 <div class="codehilite"><pre><span></span><code>rm<span class="w"> </span>-rf<span class="w"> </span>~/.config/SRTTranslator
-find<span class="w"> </span>~/Library/Preferences<span class="w"> </span>-iname<span class="w"> </span><span class="s1">&#39;*SRTTranslator*&#39;</span><span class="w">   </span><span class="c1"># confirm the real filename</span>
+find<span class="w"> </span>~/Library/Preferences<span class="w"> </span>-iname<span class="w"> </span><span class="s1">'*SRTTranslator*'</span><span class="w">   </span><span class="c1"># confirm the real filename</span>
 defaults<span class="w"> </span>delete<span class="w"> </span>SRTTranslator<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
 rm<span class="w"> </span>-f<span class="w"> </span>~/Library/Preferences/*SRTTranslator*.plist
 killall<span class="w"> </span>cfprefsd<span class="w">                                       </span><span class="c1"># flush the cache</span>
@@ -1394,10 +1394,10 @@ environment and operate via <code>SettingsManager</code>):</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

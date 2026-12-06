@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -3155,7 +3155,7 @@
 <p><strong>Do Not Translate (DNT)</strong> — These are words or phrases that should never be translated (e.g., brand names like “iPhone” or proper names such as video authors or character names). DNT terms remain exactly the same in each language translation. There can be up to one DNT list per translation batch.</p>
 </li>
 <li>
-<p><strong>Termbase</strong> — A termbase is a glossary of approved translations for important terms in your video. It helps maintain consistency (e.g., “cloud computing” → always translated the same way) across translations. Termbases are especially useful for specialized vocabulary such as medical, legal, technical, or company-specific terminology. Each target language can have up to one termbase.</p>
+<p><strong>Termbase</strong> — A termbase is a glossary of approved translations for important terms in your video. It helps maintain consistency (e.g., “cloud computing” → always translated the same way) across translations. Termbases are especially useful for specialized vocabulary such as medical, legal, technical, or company-specific terminology. Each target language can have up to one termbase. During translation, the app replaces each termbase term it finds in a subtitle with your preferred translation before sending it to the AI, and lists any remaining relevant terms (such as plurals) as hints in the AI's instructions. The AI usually follows both, but can still change the wording, so check important terms.</p>
 </li>
 <li>
 <p>You do not need to create these manually — the SRT app can generate sensible defaults that you can later review and edit. To generate DNT terms or termbases automatically, first select your original language SRT files and target languages, then click the <strong>Regenerate</strong> button. When generation is complete, click <strong>Edit/View Settings</strong> to review or modify the generated configuration.</p>
@@ -3403,10 +3403,10 @@
 - <strong>Handles/hashtags:</strong> @CreatorName, #NoFilter
 - <strong>Technical strings:</strong> Ctrl+C, CUDA, render_settings.json
 - <strong>Part numbers / SKUs:</strong> XC-200, M2-MAX</p>
-<p>The SRT Translator passes your DNT list to the AI and also pre-protects it so it survives translation intact.</p>
+<p>The SRT Translator protects each DNT phrase before translation by swapping it for a placeholder the AI must keep, then puts the phrase back afterwards. Matching is exact, including capitalization, so add each spelling you use (for example, both "SKU" and "SKUs"). If a word inside a DNT phrase also has a termbase entry, the termbase entry is applied first and can break the phrase.</p>
 <h4 id="custom-termbase">Custom Termbase<a class="headerlink" href="#custom-termbase" title="Permanent link">&para;</a></h4>
 <p>A Termbase is your curated glossary mapping each source term to its preferred translations for each target language.</p>
-<p>Unlike the DNT list, the Termbase tells the translator how to translate important terms, ensuring consistency across all your videos.</p>
+<p>Unlike the DNT list, the Termbase tells the translator how to translate important terms. The app substitutes your preferred translation before translation and hints any remaining matches (such as plurals) in the AI's instructions, which keeps terminology consistent across your videos.</p>
 <p><strong>Example Termbase:</strong></p>
 <table>
 <thead>
@@ -3470,7 +3470,7 @@
 <li><strong>Subtitle-based processing</strong> — We now translate each subtitle individually while maintaining perfect timing alignment. This provides better context for accurate translation while maintaining exact timing.</li>
 <li><strong>GUI users:</strong> Subtitle processing is automatic and optimized</li>
 <li><strong>CLI (expert) users:</strong> Can configure error policies and concurrency settings</li>
-<li><strong>Translate with instructions</strong> — The AI receives your DNT list, Termbase, and subtitle-specific constraints</li>
+<li><strong>Translate with instructions</strong> — Termbase terms are substituted and DNT phrases are protected as placeholders; the AI receives the subtitles, a short glossary of any remaining relevant termbase entries, and subtitle-specific constraints</li>
 <li><strong>Reassemble &amp; retime</strong> — We map translated text back to subtitles, allowing minimal merge/split, then snap results to your original timecodes</li>
 <li><strong>Quality passes</strong> — After translation, we:</li>
 <li>Search for DNT terms and ensure they are present in the correct sentence order</li>
@@ -3603,9 +3603,9 @@ If the connection does not recover after all retry attempts are exhausted, the a
 <h3 id="the-timing-looks-unusual-in-a-few-places">The timing looks unusual in a few places.<a class="headerlink" href="#the-timing-looks-unusual-in-a-few-places" title="Permanent link">&para;</a></h3>
 <p>The application now uses subtitle-based processing that preserves exact timing. Each subtitle maintains its original start and end time, while the translated text is intelligently formatted within the original timing window. This approach eliminates timing drift completely while keeping subtitles readable and properly synchronized.</p>
 <h3 id="some-terms-should-have-stayed-in-english">Some terms should have stayed in English.<a class="headerlink" href="#some-terms-should-have-stayed-in-english" title="Permanent link">&para;</a></h3>
-<p>Add those exact phrases to the DNT Terms list and run the translation again. The translator will keep those phrases as written.</p>
+<p>Add those exact phrases to the DNT Terms list and run the translation again. The translator will keep those phrases as written. Matching is exact, including capitalization. If a word inside the phrase also has a termbase entry, remove or adjust that entry, because it is applied first and can break the phrase.</p>
 <h3 id="a-business-term-needs-a-specific-translation">A business term needs a specific translation.<a class="headerlink" href="#a-business-term-needs-a-specific-translation" title="Permanent link">&para;</a></h3>
-<p>Add the term and its preferred translation to your termbase for that language. Then translate again. The translator will apply your preference whenever it finds the term.</p>
+<p>Add the term and its preferred translation to your termbase for that language. Then translate again. The app substitutes your preference wherever the exact term appears in a subtitle. If the source language was detected as English (the app detects it when you click <strong>Regenerate</strong>), plurals of the term are also hinted to the AI. A term split across two subtitles is not matched.</p>
 <h3 id="i-get-an-error-about-batch-in-progress">I get an error about "batch in progress."<a class="headerlink" href="#i-get-an-error-about-batch-in-progress" title="Permanent link">&para;</a></h3>
 <p>The application processes one translation at a time to ensure quality and prevent conflicts. If you see this error, wait for the current translation to complete before starting another. This design prevents API rate limit issues and ensures consistent performance.</p>
 <h3 id="what-to-do-when-translations-fail">What to do when translations fail.<a class="headerlink" href="#what-to-do-when-translations-fail" title="Permanent link">&para;</a></h3>
@@ -3723,7 +3723,7 @@ For example, if the source subtitles are already in English and English is selec
 - Blank line between subtitles</p>
 <p>The application will validate your files and show any format issues in the log.</p>
 <h3 id="where-can-i-find-log-files-for-troubleshooting">Where can I find log files for troubleshooting?<a class="headerlink" href="#where-can-i-find-log-files-for-troubleshooting" title="Permanent link">&para;</a></h3>
-<p>The application creates detailed log files in your output directory that you can check if something goes wrong. These log files are automatically generated alongside your translated SRT files and contain detailed information about what happened during translation, including any errors or issues that the automatic fixer addressed.</p>
+<p>The application creates detailed log files in your output directory that you can check if something goes wrong. These log files are automatically generated alongside your translated SRT files and contain detailed information about what happened during translation, including any errors or issues found. Cues that need a look are listed in <code>needs_review.json</code> in the batch folder.</p>
 <p>The output directory contains:
 - <strong>Translated SRT files</strong> - Your main results
 - <strong>Manifest file</strong> - A summary of all translations performed
@@ -3892,10 +3892,10 @@ For example, if the source subtitles are already in English and English is selec
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

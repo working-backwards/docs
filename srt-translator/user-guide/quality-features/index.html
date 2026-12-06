@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -709,21 +709,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-relevant-termbase-injection" class="md-nav__link">
+  <a href="#3-relevant-termbase-glossary" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Relevant Termbase Injection
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-termbase-size-capping" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Termbase Size Capping
+        3. Relevant Termbase Glossary
       
     </span>
   </a>
@@ -1398,21 +1387,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-relevant-termbase-injection" class="md-nav__link">
+  <a href="#3-relevant-termbase-glossary" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Relevant Termbase Injection
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-termbase-size-capping" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        4. Termbase Size Capping
+        3. Relevant Termbase Glossary
       
     </span>
   </a>
@@ -1712,28 +1690,20 @@
 - Consistent behavior across all languages
 - Flexibility to translate domain terms while protecting technical codes
 - Clear hierarchy: Hard-preserve DNT &gt; Termbase &gt; Soft-preserve DNT &gt; Default translation</p>
-<h3 id="3-relevant-termbase-injection">3. Relevant Termbase Injection<a class="headerlink" href="#3-relevant-termbase-injection" title="Permanent link">&para;</a></h3>
-<p><strong>Problem</strong>: Injecting all termbase entries can cause AI hallucinations and reduce relevance.</p>
-<p><strong>Solution</strong>: Only inject termbase entries that are actually present in the current subtitle text.</p>
-<p><strong>Example</strong>:
-- <strong>Full termbase</strong>: 50 terms across all business domains
-- <strong>Current subtitle</strong>: Only contains 15 relevant terms
-- <strong>Result</strong>: Only 15 relevant terms are injected, improving translation quality</p>
+<h3 id="3-relevant-termbase-glossary">3. Relevant Termbase Glossary<a class="headerlink" href="#3-relevant-termbase-glossary" title="Permanent link">&para;</a></h3>
+<p>Termbase entries reach the AI in two ways:</p>
+<ol>
+<li><strong>Find-and-replace, before translation.</strong> Each termbase source term found in a subtitle is replaced with its translation before the subtitle is sent. Matching ignores case and uses whole words. The AI sees the replacement as input and usually keeps it, but can still reword it, so this is strong guidance rather than a guarantee. A possessive ("center's") is replaced too, leaving the apostrophe ending after the translation.</li>
+<li><strong>Glossary hint, in the AI's instructions.</strong> The instructions list the termbase entries whose source term is still present in a subtitle of the batch after step 1. These are mainly plurals of English source terms ("fulfillment centers"), and entries whose translation is the same as the source term, which find-and-replace cannot enforce. Terms already replaced are not repeated. If nothing is relevant, the list reads "(none)".</li>
+</ol>
+<p><strong>How the glossary matches</strong>: one subtitle at a time (a term split across two subtitles is not matched); ignoring case; allowing any spacing between words; starting and ending at word boundaries. <strong>For English source subtitles only</strong>, the term may end with <code>s</code> or <code>es</code>: "processes" matches <code>process</code>, "processor" does not. For other source languages, or if the source language wasn't detected, only the exact phrase matches. Irregular plurals and hyphen variants are not matched.</p>
 <p><strong>Benefits</strong>:
-- Reduced AI hallucinations
-- More focused and relevant translations
-- Better performance and cost efficiency</p>
-<h3 id="4-termbase-size-capping">4. Termbase Size Capping<a class="headerlink" href="#4-termbase-size-capping" title="Permanent link">&para;</a></h3>
-<p><strong>Problem</strong>: Very large termbases can overwhelm the AI and reduce translation quality.</p>
-<p><strong>Solution</strong>: Automatic capping at 30 terms per language, prioritizing important terms.</p>
-<p><strong>Benefits</strong>:
-- Consistent translation quality
-- Predictable API costs
-- Focus on most important terminology</p>
+- Small, focused instructions: most batches carry no glossary at all
+- Plurals and keep-in-English entries are hinted instead of ignored</p>
 <h2 id="technical-implementation">Technical Implementation<a class="headerlink" href="#technical-implementation" title="Permanent link">&para;</a></h2>
 <h3 id="dnt-term-processing">DNT Term Processing<a class="headerlink" href="#dnt-term-processing" title="Permanent link">&para;</a></h3>
 <div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">filter_dnt_terms</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dnt_terms</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Filter DNT terms to exclude numeric and number-like items&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Filter DNT terms to exclude numeric and number-like items"""</span>
     <span class="n">filtered_terms</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">dnt_terms</span><span class="p">:</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_pure_number</span><span class="p">(</span><span class="n">term</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_number_like</span><span class="p">(</span><span class="n">term</span><span class="p">):</span>
@@ -1743,12 +1713,12 @@
 
 <h3 id="tolerant-matching">Tolerant Matching<a class="headerlink" href="#tolerant-matching" title="Permanent link">&para;</a></h3>
 <div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">_compile_tolerant_patterns</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compile regex patterns for tolerant matching of Latin keys&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Compile regex patterns for tolerant matching of Latin keys"""</span>
     <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dnt_terms</span><span class="p">:</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_latin_text</span><span class="p">(</span><span class="n">term</span><span class="p">):</span>
             <span class="c1"># Handle space/hyphen variations and possessives</span>
-            <span class="n">base_term</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">&#39;[\s\-]+&#39;</span><span class="p">,</span> <span class="sa">r</span><span class="s1">&#39;[\s\-]+&#39;</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">term</span><span class="p">))</span>
-            <span class="n">possessive_pattern</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">base_term</span><span class="si">}</span><span class="s2">[&#39;s]?&quot;</span>
+            <span class="n">base_term</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'[\s\-]+'</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'[\s\-]+'</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">term</span><span class="p">))</span>
+            <span class="n">possessive_pattern</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base_term</span><span class="si">}</span><span class="s2">['s]?"</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">tolerant_patterns</span><span class="p">[</span><span class="n">term</span><span class="p">]</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">possessive_pattern</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
 </code></pre></div>
 
@@ -1757,60 +1727,60 @@
 <p>The quality hardening features provide complete transparency through enhanced output files:</p>
 <p><strong><code>dnt_terms.json</code></strong>:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;DNT terms processing summary&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;user_provided&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Original DNT terms as provided by user&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;terms&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;S-Team&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;300 milliseconds&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;2025&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;API&quot;</span><span class="p">],</span>
-<span class="w">    </span><span class="nt">&quot;count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span>
+<span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DNT terms processing summary"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"user_provided"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Original DNT terms as provided by user"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"terms"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"S-Team"</span><span class="p">,</span><span class="w"> </span><span class="s2">"300 milliseconds"</span><span class="p">,</span><span class="w"> </span><span class="s2">"2025"</span><span class="p">,</span><span class="w"> </span><span class="s2">"API"</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"count"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span>
 <span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">&quot;filtered_for_translation&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;DNT terms actually used during translation&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;terms&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;S-Team&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;API&quot;</span><span class="p">],</span>
-<span class="w">    </span><span class="nt">&quot;count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;filtered_out&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;300 milliseconds (filtered: numeric/number-like)&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;2025 (filtered: numeric/number-like)&quot;</span><span class="p">],</span>
-<span class="w">    </span><span class="nt">&quot;filtering_reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Removed numeric and number-like terms for better localization&quot;</span>
+<span class="w">  </span><span class="nt">"filtered_for_translation"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DNT terms actually used during translation"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"terms"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"S-Team"</span><span class="p">,</span><span class="w"> </span><span class="s2">"API"</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"count"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"filtered_out"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"300 milliseconds (filtered: numeric/number-like)"</span><span class="p">,</span><span class="w"> </span><span class="s2">"2025 (filtered: numeric/number-like)"</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"filtering_reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Removed numeric and number-like terms for better localization"</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
 
 <p><strong><code>termbase.json</code></strong>:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Termbase processing summary&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;user_provided&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Original termbase as provided by user&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;languages&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;es&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="err">...</span><span class="p">},</span><span class="w"> </span><span class="nt">&quot;zh&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="err">...</span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Termbase processing summary"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"user_provided"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Original termbase as provided by user"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"languages"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"es"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="err">...</span><span class="p">},</span><span class="w"> </span><span class="nt">"zh"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="err">...</span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
 <span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">&quot;filtered_for_translation&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Termbase actually used during translation&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;languages&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;es&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="err">...</span><span class="p">},</span><span class="w"> </span><span class="nt">&quot;zh&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="err">...</span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
-<span class="w">    </span><span class="nt">&quot;collisions_removed&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">&quot;es&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">&quot;filtered_out&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;S-Team&quot;</span><span class="p">],</span>
-<span class="w">        </span><span class="nt">&quot;reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;DNT collision&quot;</span>
+<span class="w">  </span><span class="nt">"filtered_for_translation"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Termbase actually used during translation"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"languages"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"es"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="err">...</span><span class="p">},</span><span class="w"> </span><span class="nt">"zh"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="err">...</span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"collisions_removed"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"es"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"filtered_out"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"S-Team"</span><span class="p">],</span>
+<span class="w">        </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DNT collision"</span>
 <span class="w">      </span><span class="p">}</span>
 <span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="nt">&quot;filtering_reason&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Removed termbase entries that conflict with DNT terms&quot;</span>
+<span class="w">    </span><span class="nt">"filtering_reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Removed termbase entries that conflict with DNT terms"</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
 
 <p><strong><code>manifest.json</code></strong>:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;processing_summary&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;dnt_terms&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">&quot;provided&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;used&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;filtered&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">  </span><span class="nt">"processing_summary"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"dnt_terms"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"provided"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"used"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"filtered"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span>
 <span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="nt">&quot;termbase&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="nt">&quot;provided_entries&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;used_entries&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">22</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;collisions_resolved&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span>
+<span class="w">    </span><span class="nt">"termbase"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"provided_entries"</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"used_entries"</span><span class="p">:</span><span class="w"> </span><span class="mi">22</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"collisions_resolved"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span>
 <span class="w">    </span><span class="p">},</span>
-<span class="w">    </span><span class="nt">&quot;quality_improvements&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">      </span><span class="s2">&quot;Numeric DNT terms automatically filtered&quot;</span><span class="p">,</span>
-<span class="w">      </span><span class="s2">&quot;DNT precedence enforced over termbase&quot;</span><span class="p">,</span>
-<span class="w">      </span><span class="s2">&quot;Relevant-only termbase injection&quot;</span>
+<span class="w">    </span><span class="nt">"quality_improvements"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="s2">"Numeric DNT terms automatically filtered"</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">"DNT precedence enforced over termbase"</span><span class="p">,</span>
+<span class="w">      </span><span class="s2">"Relevant-only termbase injection"</span>
 <span class="w">    </span><span class="p">]</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
@@ -1943,10 +1913,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

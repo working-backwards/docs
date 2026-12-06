@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1641,13 +1641,13 @@ Previous subtitle files.</p>
 <h2 id="what-the-srt_translator-does-and-does-not-do">What the srt_translator does and does not do<a class="headerlink" href="#what-the-srt_translator-does-and-does-not-do" title="Permanent link">&para;</a></h2>
 <p>The srt_translator applies a single JSON termbase during translation. The termbase has the following, simple structure:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;ar&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;OKRs&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;أهداف ونتائج رئيسية&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;leadership principles&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;مبادئ القيادة&quot;</span>
+<span class="w">  </span><span class="nt">"ar"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"OKRs"</span><span class="p">:</span><span class="w"> </span><span class="s2">"أهداف ونتائج رئيسية"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"leadership principles"</span><span class="p">:</span><span class="w"> </span><span class="s2">"مبادئ القيادة"</span>
 <span class="w">  </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">&quot;zh-Hans&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;Leadership Principles&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;领导力准则&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;Fulfillment center&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;仓库&quot;</span>
+<span class="w">  </span><span class="nt">"zh-Hans"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"Leadership Principles"</span><span class="p">:</span><span class="w"> </span><span class="s2">"领导力准则"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"Fulfillment center"</span><span class="p">:</span><span class="w"> </span><span class="s2">"仓库"</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -1709,20 +1709,28 @@ Previous subtitle files.</p>
 <h2 id="how-to-work-with-variants">How to work with variants<a class="headerlink" href="#how-to-work-with-variants" title="Permanent link">&para;</a></h2>
 <p>Variants are alternative surface forms of the same source phrase that appear in natural text. Because the srt_translator expects <code>source → target</code> mappings in a language dictionary, the simplest and most robust convention is to add each variant as its own <code>source</code> key that maps to the same <code>target</code> string. For example, the following two entries both map to the same target phrase and ensure coverage of different surface forms:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;zh-Hans&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;Single-threaded Leader&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;单一负责人&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;single threaded leader&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;单一负责人&quot;</span>
+<span class="w">  </span><span class="nt">"zh-Hans"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"Single-threaded Leader"</span><span class="p">:</span><span class="w"> </span><span class="s2">"单一负责人"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"single threaded leader"</span><span class="p">:</span><span class="w"> </span><span class="s2">"单一负责人"</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
 
-<p>When customizing a termbase, auto-generate obvious variants such as hyphenation/non-hyphenation, differences in capitalization, and singular/plural forms. The AI prompt already has the variant instructions, but you will want to double-check the results.</p>
+<p>When customizing a termbase:</p>
+<ul>
+<li><strong>Capitalization variants are unnecessary.</strong> Matching ignores case.</li>
+<li><strong>Hyphenation variants are needed</strong> ("single-threaded" and "single threaded"). Add each as its own key.</li>
+<li><strong>Plurals</strong> are hinted to the AI automatically when only the singular is listed and the source language was detected as English. The GUI detects it when you click <strong>Regenerate</strong>; the command line doesn't detect it, so command-line runs get no plural hints. If the plural must be forced (for example, where the target language's plural differs, or the source isn't English or wasn't detected), add it as its own key with the plural translation.</li>
+<li><strong>Possessives</strong> ("center's") are replaced by find-and-replace like the singular, which leaves the apostrophe ending after the translation.</li>
+<li><strong>Entries whose translation is the same as the English</strong> (names to keep in English) are hints only, because find-and-replace cannot change the text. To keep a name exactly as written, add it to the DNT list instead. DNT matching is exact, including capitalization, and a termbase entry for a word inside the DNT phrase is applied first and can break it.</li>
+</ul>
+<p>The AI prompt that generates termbases already asks for variants, but double-check the results.</p>
 <hr />
 <h2 id="example-with-amazon-leadership-principles">Example with Amazon Leadership Principles<a class="headerlink" href="#example-with-amazon-leadership-principles" title="Permanent link">&para;</a></h2>
 <p>If you have the Amazon Leadership Principles page in English and the zh-Hans page, an AI agent should search the two pages and, for the canonical term “Leadership Principles,” add the mapping:</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;zh-Hans&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">&quot;Leadership Principles&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;领导力准则&quot;</span>
+<span class="w">  </span><span class="nt">"zh-Hans"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"Leadership Principles"</span><span class="p">:</span><span class="w"> </span><span class="s2">"领导力准则"</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -1763,7 +1771,7 @@ IMPORTANT — Original vs. Translated Sources
 
 INPUTS I WILL PROVIDE
 (A) termbase.json in this exact schema:
-    {&quot;&lt;lang&gt;&quot;: {&quot;&lt;source&gt;&quot;: &quot;&lt;target&gt;&quot;}}
+    {"&lt;lang&gt;": {"&lt;source&gt;": "&lt;target&gt;"}}
 (B) supplemental bilingual material and/or reviewer feedback (URLs, excerpts, emails, prior translations).
 
 YOUR TASK
@@ -1785,8 +1793,8 @@ List only the specific `source → target` mappings that you believe warrant hum
 3) A fenced JSON code block containing ONLY pretty-printed JSON (not minified), using the top-level language map schema:
 ```json
 {
-  &quot;&lt;lang&gt;&quot;: {
-    &quot;&lt;source&gt;&quot;: &quot;&lt;target&gt;&quot;,
+  "&lt;lang&gt;": {
+    "&lt;source&gt;": "&lt;target&gt;",
     ...
   },
   ...
@@ -1797,7 +1805,7 @@ ABSOLUTE RULES (do not deviate)
 - Do NOT output any other text before, after, or between the sections above. If you cannot comply with the format, output ONLY:
   FORMAT_ERROR
 - The JSON must be valid, pretty-printed, and use Unicode characters unescaped (readable non-ASCII).
-- The patch must use the top-level schema `{&quot;&lt;lang&gt;&quot;: {...}}` (this matches the app loader).
+- The patch must use the top-level schema `{"&lt;lang&gt;": {...}}` (this matches the app loader).
 - Include ONLY proposed additions or modifications. Do NOT include deletions or delete markers.
 - Do NOT create duplicates that differ only by capitalization unless the reviewer explicitly requested casing variants.
 - Source keys must be plain phrases: strip surrounding markdown, bracket wrappers, or URLs. If reviewer text contains formatted links like `[text](url)`, extract only `text` as the source key.
@@ -1828,16 +1836,16 @@ When I provide inputs, follow the rules exactly and output only the REVIEW block
 
 INPUTS (plain text):
 - ORIGINAL_JSON: the current termbase exported from the SRT app (may be either):
-    A) top-level languages: {&quot;&lt;lang&gt;&quot;: {&quot;&lt;source&gt;&quot;: &quot;&lt;target&gt;&quot;}}
-    B) wrapper schema: {&quot;termbase&quot;: {&quot;&lt;lang&gt;&quot;: {&quot;&lt;source&gt;&quot;: &quot;&lt;target&gt;&quot;}}}  (accepted for robustness)
+    A) top-level languages: {"&lt;lang&gt;": {"&lt;source&gt;": "&lt;target&gt;"}}
+    B) wrapper schema: {"termbase": {"&lt;lang&gt;": {"&lt;source&gt;": "&lt;target&gt;"}}}  (accepted for robustness)
 - PATCH_JSON: the reviewed and approved termbase.patch.json (may be top-level or wrapper).
 
 GOAL
 Produce a single final JSON document `termbase.json` using the exact top-level schema the existing loader expects:
 
 {
-  &quot;&lt;lang&gt;&quot;: {
-    &quot;&lt;source&gt;&quot;: &quot;&lt;target&gt;&quot;,
+  "&lt;lang&gt;": {
+    "&lt;source&gt;": "&lt;target&gt;",
     ...
   },
   ...
@@ -1846,11 +1854,11 @@ Produce a single final JSON document `termbase.json` using the exact top-level s
 IMPORTANT OUTPUT RULES
 - Output ONLY the final JSON document (no headers, no review text, no explanation).
 - The JSON must be valid, pretty-printed, and use Unicode characters unescaped.
-- The final JSON must use the top-level language map schema (no &quot;termbase&quot; wrapper).
+- The final JSON must use the top-level language map schema (no "termbase" wrapper).
 
 NORMALIZATION (first)
-1. If ORIGINAL_JSON contains a top-level &quot;termbase&quot; key, set ORIGINAL := ORIGINAL_JSON[&quot;termbase&quot;]; otherwise ORIGINAL := ORIGINAL_JSON.
-2. If PATCH_JSON contains a top-level &quot;termbase&quot; key, set PATCH := PATCH_JSON[&quot;termbase&quot;]; otherwise PATCH := PATCH_JSON.
+1. If ORIGINAL_JSON contains a top-level "termbase" key, set ORIGINAL := ORIGINAL_JSON["termbase"]; otherwise ORIGINAL := ORIGINAL_JSON.
+2. If PATCH_JSON contains a top-level "termbase" key, set PATCH := PATCH_JSON["termbase"]; otherwise PATCH := PATCH_JSON.
 3. After normalization, ORIGINAL and PATCH must be dictionaries mapping language tags → {source: target} dictionaries.
 
 MERGE RULES (apply PATCH → ORIGINAL)
@@ -1858,12 +1866,12 @@ MERGE RULES (apply PATCH → ORIGINAL)
    a. If L not in ORIGINAL, add ORIGINAL[L] = {}.
    b. For each source key S_raw in PATCH[L]:
       i. Extract a clean source key S by stripping leading/trailing whitespace and removing surrounding markdown or bracket/URL wrappers (e.g., [text](url) → text). Preserve internal punctuation and original casing for S.
-      ii. If ORIGINAL[L] already contains a key that differs from S only by capitalization (case-insensitive match), do not create a new key. Overwrite the existing ORIGINAL[L] entry&#39;s value with PATCH[L][S_raw] and preserve the existing key&#39;s exact casing.
+      ii. If ORIGINAL[L] already contains a key that differs from S only by capitalization (case-insensitive match), do not create a new key. Overwrite the existing ORIGINAL[L] entry's value with PATCH[L][S_raw] and preserve the existing key's exact casing.
       iii. Otherwise set ORIGINAL[L][S] = PATCH[L][S_raw] (this adds or overwrites).
 2. Do NOT remove keys from ORIGINAL.
 3. Overwrites are allowed and applied only when PATCH explicitly provides a mapping.
 4. Do NOT invent or guess mappings not present in PATCH.
-5. Treat distinct language tags as distinct (do not auto-merge &quot;zh&quot; and &quot;zh-Hans&quot;). If both exist and appear related, do not reconcile automatically.
+5. Treat distinct language tags as distinct (do not auto-merge "zh" and "zh-Hans"). If both exist and appear related, do not reconcile automatically.
 
 VALIDATION / SAFEGUARDS
 - If PATCH contains entries that are not string→string, ignore those invalid entries and continue merging valid ones (prefer partial success).
@@ -1874,8 +1882,8 @@ VALIDATION / SAFEGUARDS
 FINAL OUTPUT
 - Output the merged result as a single top-level JSON object:
   {
-    &quot;&lt;lang&gt;&quot;: {
-      &quot;&lt;source&gt;&quot;: &quot;&lt;target&gt;&quot;,
+    "&lt;lang&gt;": {
+      "&lt;source&gt;": "&lt;target&gt;",
       ...
     },
     ...
@@ -1952,10 +1960,10 @@ STRICT CONSTRAINT
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
