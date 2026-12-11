@@ -1691,15 +1691,12 @@
 - Flexibility to translate domain terms while protecting technical codes
 - Clear hierarchy: Hard-preserve DNT &gt; Termbase &gt; Soft-preserve DNT &gt; Default translation</p>
 <h3 id="3-relevant-termbase-glossary">3. Relevant Termbase Glossary<a class="headerlink" href="#3-relevant-termbase-glossary" title="Permanent link">&para;</a></h3>
-<p>Termbase entries reach the AI in two ways:</p>
-<ol>
-<li><strong>Find-and-replace, before translation.</strong> Each termbase source term found in a subtitle is replaced with its translation before the subtitle is sent. Matching ignores case and uses whole words. The AI sees the replacement as input and usually keeps it, but can still reword it, so this is strong guidance rather than a guarantee. A possessive ("center's") is replaced too, leaving the apostrophe ending after the translation.</li>
-<li><strong>Glossary hint, in the AI's instructions.</strong> The instructions list the termbase entries whose source term is still present in a subtitle of the batch after step 1. These are mainly plurals of English source terms ("fulfillment centers"), and entries whose translation is the same as the source term, which find-and-replace cannot enforce. Terms already replaced are not repeated. If nothing is relevant, the list reads "(none)".</li>
-</ol>
+<p>Termbase entries reach the AI as a <strong>glossary in its instructions</strong>: for each batch, the instructions list the termbase entries whose source term appears in one of the batch's subtitles. The subtitles themselves are sent unchanged, so the AI can fit each preferred term into the sentence (articles, plural, word order). It usually follows the glossary but can still reword a term, so this is strong guidance rather than a guarantee. If nothing is relevant, the list reads "(none)".</p>
+<p>Earlier versions also replaced each term inside the source subtitle before sending it. That mixed sentence ("the seleção de produtos of items", "teams Mergulhar fundo to understand") was often copied word for word, so the replacement was removed.</p>
 <p><strong>How the glossary matches</strong>: one subtitle at a time (a term split across two subtitles is not matched); ignoring case; allowing any spacing between words; starting and ending at word boundaries. <strong>For English source subtitles only</strong>, the term may end with <code>s</code> or <code>es</code>: "processes" matches <code>process</code>, "processor" does not. For other source languages, or if the source language wasn't detected, only the exact phrase matches. Irregular plurals and hyphen variants are not matched.</p>
 <p><strong>Benefits</strong>:
 - Small, focused instructions: most batches carry no glossary at all
-- Plurals and keep-in-English entries are hinted instead of ignored</p>
+- Plurals (English sources), possessives and keep-as-is entries are all hinted</p>
 <h2 id="technical-implementation">Technical Implementation<a class="headerlink" href="#technical-implementation" title="Permanent link">&para;</a></h2>
 <h3 id="dnt-term-processing">DNT Term Processing<a class="headerlink" href="#dnt-term-processing" title="Permanent link">&para;</a></h3>
 <div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">filter_dnt_terms</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dnt_terms</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
